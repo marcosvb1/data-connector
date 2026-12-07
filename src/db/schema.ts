@@ -1,0 +1,95 @@
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+// Every row carries the Gateway's user id (`user.id`) of the member who owns
+// it, and every query filters by it. Times are epoch milliseconds.
+
+/** An account a member added from a source: a GA4 property, a site, a store. */
+export const accounts = sqliteTable(
+  "accounts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    source: text("source").notNull(),
+    externalId: text("external_id").notNull(),
+    name: text("name").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("accounts_owner_source_external").on(
+      table.userId,
+      table.source,
+      table.externalId,
+    ),
+  ],
+);
+
+export const savedQueries = sqliteTable(
+  "saved_queries",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    name: text("name").notNull(),
+    source: text("source").notNull(),
+    /** JSON array of field keys. */
+    fields: text("fields").notNull(),
+    datePreset: text("date_preset"),
+    dateFrom: text("date_from"),
+    dateTo: text("date_to"),
+    /** JSON array of account ids (`<source>__<id>` for all sources); empty is every account. */
+    accountIds: text("account_ids").notNull(),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [index("saved_queries_owner").on(table.userId)],
+);
+
+/** Fetched rows per member and query; older than six hours is refetched. */
+export const queryCache = sqliteTable("query_cache", {
+  key: text("key").primaryKey(),
+  userId: text("user_id").notNull(),
+  /** JSON: { rows, columns }. */
+  payload: text("payload").notNull(),
+  fetchedAt: integer("fetched_at").notNull(),
+});
+
+export const syncTasks = sqliteTable(
+  "sync_tasks",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    queryId: text("query_id").notNull(),
+    name: text("name").notNull(),
+    spreadsheetId: text("spreadsheet_id").notNull(),
+    spreadsheetName: text("spreadsheet_name"),
+    tab: text("tab").notNull(),
+    schedule: text("schedule", { enum: ["daily", "hourly"] }).notNull(),
+    active: integer("active", { mode: "boolean" }).notNull(),
+    nextRunAt: integer("next_run_at").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    index("sync_tasks_owner").on(table.userId),
+    index("sync_tasks_due").on(table.active, table.nextRunAt),
+  ],
+);
+
+export const syncRuns = sqliteTable(
+  "sync_runs",
+  {
+    id: text("id").primaryKey(),
+    taskId: text("task_id").notNull(),
+    userId: text("user_id").notNull(),
+    kind: text("kind", { enum: ["scheduled", "manual", "backfill"] }).notNull(),
+    status: text("status", {
+      enum: ["queued", "running", "succeeded", "failed"],
+    }).notNull(),
+    rowCount: integer("row_count"),
+    error: text("error"),
+    rangeFrom: text("range_from"),
+    rangeTo: text("range_to"),
+    startedAt: integer("started_at"),
+    finishedAt: integer("finished_at"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [index("sync_runs_task").on(table.taskId, table.createdAt)],
+);

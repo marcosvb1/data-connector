@@ -1,0 +1,36 @@
+{
+  "id": "google-data",
+  "name": "Google Analytics, Search Console and Sheets",
+  "description": "Reads the Analytics properties and Search Console sites of the person who connects, lists their spreadsheets and writes to them.",
+  "docs": "https://console.cloud.google.com/apis/credentials",
+  "api": "https://developers.google.com/identity/protocols/oauth2/scopes",
+  "hosts": [
+    "analyticsadmin.googleapis.com",
+    "analyticsdata.googleapis.com",
+    "searchconsole.googleapis.com",
+    "www.googleapis.com",
+    "sheets.googleapis.com"
+  ],
+  "auth": {
+    "kind": "oauth2-user",
+    "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "revokeUrl": "https://oauth2.googleapis.com/revoke",
+    "clientId": "GOOGLE_DATA_CLIENT_ID",
+    "clientSecret": "GOOGLE_DATA_CLIENT_SECRET",
+    "inject": "form",
+    "pkce": true,
+    "scopeSeparator": "space",
+    "scopePrefix": "https://www.googleapis.com/auth/",
+    "authorizeParams": {
+      "access_type": "offline",
+      "prompt": "consent"
+    },
+    "tolerated": [
+      "profile",
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile"
+    ]
+  },
+  "hint": "A Web application OAuth client in Google Cloud with the Analytics Admin, Analytics Data, Search Console, Sheets and Drive APIs enabled."
+}
