@@ -93,3 +93,33 @@ export const syncRuns = sqliteTable(
   },
   (table) => [index("sync_runs_task").on(table.taskId, table.createdAt)],
 );
+
+/**
+ * Responses from the Form Builder app, kept as the "forms" source. They
+ * arrive as Gateway events (src/server/forms.ts), filed under the form's
+ * owner, and are read from here, never fetched from the Form Builder.
+ */
+export const formResponses = sqliteTable(
+  "form_responses",
+  {
+    /** The Form Builder's response id: a redelivered event changes nothing. */
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    formId: text("form_id").notNull(),
+    formTitle: text("form_title").notNull(),
+    /** ISO time the respondent submitted. */
+    submittedAt: text("submitted_at").notNull(),
+    /** YYYY-MM-DD of submittedAt (UTC), for date ranges. */
+    date: text("date").notNull(),
+    email: text("email").notNull().default(""),
+    name: text("name").notNull().default(""),
+    score: integer("score").notNull().default(0),
+    ending: text("ending").notNull().default(""),
+    /** JSON array of [question, answer] pairs. */
+    answers: text("answers").notNull(),
+    /** JSON array of [field, value] pairs from the form's link. */
+    hidden: text("hidden").notNull(),
+    receivedAt: integer("received_at").notNull(),
+  },
+  (table) => [index("form_responses_owner").on(table.userId, table.formId, table.date)],
+);

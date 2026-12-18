@@ -17,6 +17,7 @@ import {
   type SourceKey,
 } from "@/server/catalog";
 import { SourceError, type Who } from "@/server/gateway";
+import { fetchFormRows } from "@/server/forms";
 import { fetchRows, type Row } from "@/server/providers";
 
 export const CACHE_MAX_AGE_MS = 6 * 3600 * 1000;
@@ -155,7 +156,10 @@ export async function runQuery(
     // With every source, one that has none of the chosen fields adds nothing.
     if (query.source === "all" && !query.fields.some((f) => own.has(f))) continue;
     try {
-      const fetched = await fetchRows(source, who, account.externalId, query.fields, query.range);
+      const fetched =
+        source === "forms"
+          ? await fetchFormRows(userId, account.externalId, query.fields, query.range)
+          : await fetchRows(source, who, account.externalId, query.fields, query.range);
       for (const raw of fetched) {
         const full: Row = {
           ...raw,

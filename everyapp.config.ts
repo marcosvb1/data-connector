@@ -12,6 +12,12 @@ export default defineEveryApp({
   resources: {
     d1: ["DB"],
   },
+  // The Form Builder app emits each response; they become the "forms" source
+  // (src/server/forms.ts).
+  events: {
+    subscribe: ["app.form-builder.response.submitted"],
+    why: "Keeps each Form Builder response as the Formulários source, to query, sync to Sheets and send on.",
+  },
   // Each source is optional: the app opens without any, and a source that
   // isn't set up shows its state on the Sources page.
   capabilities: {
