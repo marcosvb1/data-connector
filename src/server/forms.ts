@@ -7,6 +7,7 @@ import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { accounts, formResponses } from "@/db/schema";
+import { forwardToCrm } from "@/server/crm";
 import type { Row } from "@/server/providers";
 
 export const FORM_RESPONSE_EVENT = "app.form-builder.response.submitted";
@@ -74,7 +75,20 @@ export async function receiveFormResponse(raw: unknown, now = Date.now()): Promi
       target: [accounts.userId, accounts.source, accounts.externalId],
       set: { name: event.form_title || "Formulário" },
     });
-  return inserted.length > 0;
+  if (inserted.length === 0) return false;
+  // A new response goes on to the CRM, when the owner set that up. A
+  // redelivered event was already sent the first time.
+  await forwardToCrm(event.owner_id, {
+    formId: event.form_id,
+    formTitle: event.form_title,
+    responseId: event.response_id,
+    submittedAt,
+    email: event.email,
+    name: event.name,
+    answers: event.answers,
+    hidden: event.hidden,
+  });
+  return true;
 }
 
 /** The forms a member has responses from, to add back one they removed. */

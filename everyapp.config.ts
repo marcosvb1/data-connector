@@ -13,9 +13,11 @@ export default defineEveryApp({
     d1: ["DB"],
   },
   // The Form Builder app emits each response; they become the "forms" source
-  // (src/server/forms.ts).
+  // (src/server/forms.ts). A pattern can't name an app id with a hyphen, so
+  // this takes every app event and the Worker keeps only
+  // app.form-builder.response.submitted (src/entry.worker.ts).
   events: {
-    subscribe: ["app.form-builder.response.submitted"],
+    subscribe: ["app.*"],
     why: "Keeps each Form Builder response as the Formulários source, to query, sync to Sheets and send on.",
   },
   // Each source is optional: the app opens without any, and a source that

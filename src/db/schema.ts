@@ -123,3 +123,32 @@ export const formResponses = sqliteTable(
   },
   (table) => [index("form_responses_owner").on(table.userId, table.formId, table.date)],
 );
+
+/**
+ * Where a member's form responses go on to the OpenCRM: its form collector
+ * (POST <crm>/t/e), one row per form or "*" for every form of theirs. The
+ * collector always answers 204, so `lastStatus` says the POST went out, not
+ * that the CRM filed it; the CRM's Website activity shows that.
+ */
+export const crmDestinations = sqliteTable(
+  "crm_destinations",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    /** A Form Builder form id, or "*" for every form. */
+    formId: text("form_id").notNull(),
+    /** The CRM's address, https://crm.<gateway host>. */
+    crmUrl: text("crm_url").notNull(),
+    /** The CRM's tracking site id (cmp_…), from its Tracking settings. */
+    siteId: text("site_id").notNull(),
+    /** The page host the CRM sees, which must be on its domain list. */
+    pageHost: text("page_host").notNull(),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    sent: integer("sent").notNull().default(0),
+    failed: integer("failed").notNull().default(0),
+    lastSentAt: integer("last_sent_at"),
+    lastError: text("last_error"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("crm_destinations_form").on(table.userId, table.formId)],
+);

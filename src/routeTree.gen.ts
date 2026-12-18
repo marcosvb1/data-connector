@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as ApiAccessRouteImport } from './routes/api-access'
+import { Route as CrmRouteImport } from './routes/crm'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as QueryRouteImport } from './routes/query'
 import { Route as SyncsIndexRouteImport } from './routes/syncs/index'
@@ -31,6 +32,11 @@ const AiRoute = AiRouteImport.update({
 const ApiAccessRoute = ApiAccessRouteImport.update({
   id: '/api-access',
   path: '/api-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrmRoute = CrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HealthRoute = HealthRouteImport.update({
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
   '/api-access': typeof ApiAccessRoute
+  '/crm': typeof CrmRoute
   '/health': typeof HealthRoute
   '/query': typeof QueryRoute
   '/syncs/$id': typeof SyncsIdRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
   '/api-access': typeof ApiAccessRoute
+  '/crm': typeof CrmRoute
   '/health': typeof HealthRoute
   '/query': typeof QueryRoute
   '/syncs/$id': typeof SyncsIdRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
   '/api-access': typeof ApiAccessRoute
+  '/crm': typeof CrmRoute
   '/health': typeof HealthRoute
   '/query': typeof QueryRoute
   '/syncs/$id': typeof SyncsIdRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ai'
     | '/api-access'
+    | '/crm'
     | '/health'
     | '/query'
     | '/syncs/$id'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ai'
     | '/api-access'
+    | '/crm'
     | '/health'
     | '/query'
     | '/syncs/$id'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ai'
     | '/api-access'
+    | '/crm'
     | '/health'
     | '/query'
     | '/syncs/$id'
@@ -127,6 +139,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AiRoute: typeof AiRoute
   ApiAccessRoute: typeof ApiAccessRoute
+  CrmRoute: typeof CrmRoute
   HealthRoute: typeof HealthRoute
   QueryRoute: typeof QueryRoute
   SyncsIdRoute: typeof SyncsIdRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/api-access'
       fullPath: '/api-access'
       preLoaderRoute: typeof ApiAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crm': {
+      id: '/crm'
+      path: '/crm'
+      fullPath: '/crm'
+      preLoaderRoute: typeof CrmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/health': {
@@ -199,6 +219,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiRoute: AiRoute,
   ApiAccessRoute: ApiAccessRoute,
+  CrmRoute: CrmRoute,
   HealthRoute: HealthRoute,
   QueryRoute: QueryRoute,
   SyncsIdRoute: SyncsIdRoute,
