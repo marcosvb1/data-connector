@@ -113,19 +113,23 @@ function cut(value: string) {
   return value.length > MAX_VALUE ? value.slice(0, MAX_VALUE) : value;
 }
 
-/** The touch the CRM reads campaigns from, out of the link's utm_* fields. */
+/** The touch the CRM reads campaigns from: the link's utm_* fields, referrer and landing page. */
 function touchFrom(hidden: [string, string][]) {
   const utm = Object.fromEntries(
     hidden
       .filter(([key]) => key.toLowerCase().startsWith("utm_"))
       .map(([key, value]) => [key.toLowerCase().slice(4), value]),
   );
+  const page = Object.fromEntries(hidden);
   const touch = {
     source: utm.source,
     medium: utm.medium,
     campaign: utm.campaign,
     term: utm.term,
     content: utm.content,
+    // The Form Builder's standard tracking fields (its src/lib/form.ts).
+    referrer: page.referrer,
+    landing: page.landing_page,
   };
   return Object.values(touch).some(Boolean) ? touch : undefined;
 }
