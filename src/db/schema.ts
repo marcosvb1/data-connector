@@ -152,3 +152,28 @@ export const crmDestinations = sqliteTable(
   },
   (table) => [uniqueIndex("crm_destinations_form").on(table.userId, table.formId)],
 );
+
+/**
+ * Form responses sent on as an HTTP request: a POST with the response as
+ * JSON to any https URL, signed with the destination's secret. One row per
+ * form, or "*" for every form of the member's.
+ */
+export const httpDestinations = sqliteTable(
+  "http_destinations",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    /** A Form Builder form id, or "*" for every form. */
+    formId: text("form_id").notNull(),
+    url: text("url").notNull(),
+    /** HMAC-SHA256 key for the x-signature-sha256 header. */
+    secret: text("secret").notNull(),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    sent: integer("sent").notNull().default(0),
+    failed: integer("failed").notNull().default(0),
+    lastSentAt: integer("last_sent_at"),
+    lastError: text("last_error"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("http_destinations_form").on(table.userId, table.formId)],
+);

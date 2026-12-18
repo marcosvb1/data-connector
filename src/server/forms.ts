@@ -8,6 +8,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { accounts, formResponses } from "@/db/schema";
 import { forwardToCrm } from "@/server/crm";
+import { forwardToHttp } from "@/server/http";
 import type { Row } from "@/server/providers";
 
 export const FORM_RESPONSE_EVENT = "app.form-builder.response.submitted";
@@ -76,9 +77,10 @@ export async function receiveFormResponse(raw: unknown, now = Date.now()): Promi
       set: { name: event.form_title || "Formulário" },
     });
   if (inserted.length === 0) return false;
-  // A new response goes on to the CRM, when the owner set that up. A
+  // A new response goes on to the CRM and the HTTP destination, when the
+  // owner set them up. A
   // redelivered event was already sent the first time.
-  await forwardToCrm(event.owner_id, {
+  const response = {
     formId: event.form_id,
     formTitle: event.form_title,
     responseId: event.response_id,
@@ -87,7 +89,11 @@ export async function receiveFormResponse(raw: unknown, now = Date.now()): Promi
     name: event.name,
     answers: event.answers,
     hidden: event.hidden,
-  });
+  };
+  await Promise.all([
+    forwardToCrm(event.owner_id, response),
+    forwardToHttp(event.owner_id, { ...response, score: event.score, ending: event.ending }),
+  ]);
   return true;
 }
 
