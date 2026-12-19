@@ -1,7 +1,7 @@
 // The sources the app reads and each one's fields. Field keys are what
 // people choose in the query builder and send to the data API.
 
-export const SOURCE_KEYS = ["ga4", "gsc", "stripe", "shopify"] as const;
+export const SOURCE_KEYS = ["ga4", "gsc", "stripe", "shopify", "forms"] as const;
 export type SourceKey = (typeof SOURCE_KEYS)[number];
 
 export interface FieldDef {
@@ -23,7 +23,8 @@ export const SOURCES: Record<
   SourceKey,
   {
     name: string;
-    provider: "google-data" | "stripe" | "shopify";
+    /** "local": rows this app keeps itself, with no provider to set up. */
+    provider: "google-data" | "stripe" | "shopify" | "local";
     accountNoun: string;
     fields: FieldDef[];
   }
@@ -79,6 +80,22 @@ export const SOURCES: Record<
       { key: "orders", kind: "metric" },
       { key: "revenue", kind: "metric" },
       { key: "units", kind: "metric" },
+    ],
+  },
+  // Sent by the Form Builder app (src/server/forms.ts): one row per response.
+  forms: {
+    name: "Formulários",
+    provider: "local",
+    accountNoun: "form",
+    fields: [
+      { key: "response_id", kind: "dimension" },
+      { key: "submitted_at", kind: "dimension" },
+      { key: "email", kind: "dimension" },
+      { key: "name", kind: "dimension" },
+      { key: "ending", kind: "dimension" },
+      { key: "answers", kind: "dimension" },
+      { key: "responses", kind: "metric" },
+      { key: "score", kind: "metric" },
     ],
   },
 };

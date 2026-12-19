@@ -93,3 +93,87 @@ export const syncRuns = sqliteTable(
   },
   (table) => [index("sync_runs_task").on(table.taskId, table.createdAt)],
 );
+
+/**
+ * Responses from the Form Builder app, kept as the "forms" source. They
+ * arrive as Gateway events (src/server/forms.ts), filed under the form's
+ * owner, and are read from here, never fetched from the Form Builder.
+ */
+export const formResponses = sqliteTable(
+  "form_responses",
+  {
+    /** The Form Builder's response id: a redelivered event changes nothing. */
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    formId: text("form_id").notNull(),
+    formTitle: text("form_title").notNull(),
+    /** ISO time the respondent submitted. */
+    submittedAt: text("submitted_at").notNull(),
+    /** YYYY-MM-DD of submittedAt (UTC), for date ranges. */
+    date: text("date").notNull(),
+    email: text("email").notNull().default(""),
+    name: text("name").notNull().default(""),
+    score: integer("score").notNull().default(0),
+    ending: text("ending").notNull().default(""),
+    /** JSON array of [question, answer] pairs. */
+    answers: text("answers").notNull(),
+    /** JSON array of [field, value] pairs from the form's link. */
+    hidden: text("hidden").notNull(),
+    receivedAt: integer("received_at").notNull(),
+  },
+  (table) => [index("form_responses_owner").on(table.userId, table.formId, table.date)],
+);
+
+/**
+ * Where a member's form responses go on to the OpenCRM: its form collector
+ * (POST <crm>/t/e), one row per form or "*" for every form of theirs. The
+ * collector always answers 204, so `lastStatus` says the POST went out, not
+ * that the CRM filed it; the CRM's Website activity shows that.
+ */
+export const crmDestinations = sqliteTable(
+  "crm_destinations",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    /** A Form Builder form id, or "*" for every form. */
+    formId: text("form_id").notNull(),
+    /** The CRM's address, https://crm.<gateway host>. */
+    crmUrl: text("crm_url").notNull(),
+    /** The CRM's tracking site id (cmp_…), from its Tracking settings. */
+    siteId: text("site_id").notNull(),
+    /** The page host the CRM sees, which must be on its domain list. */
+    pageHost: text("page_host").notNull(),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    sent: integer("sent").notNull().default(0),
+    failed: integer("failed").notNull().default(0),
+    lastSentAt: integer("last_sent_at"),
+    lastError: text("last_error"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("crm_destinations_form").on(table.userId, table.formId)],
+);
+
+/**
+ * Form responses sent on as an HTTP request: a POST with the response as
+ * JSON to any https URL, signed with the destination's secret. One row per
+ * form, or "*" for every form of the member's.
+ */
+export const httpDestinations = sqliteTable(
+  "http_destinations",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    /** A Form Builder form id, or "*" for every form. */
+    formId: text("form_id").notNull(),
+    url: text("url").notNull(),
+    /** HMAC-SHA256 key for the x-signature-sha256 header. */
+    secret: text("secret").notNull(),
+    active: integer("active", { mode: "boolean" }).notNull().default(true),
+    sent: integer("sent").notNull().default(0),
+    failed: integer("failed").notNull().default(0),
+    lastSentAt: integer("last_sent_at"),
+    lastError: text("last_error"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("http_destinations_form").on(table.userId, table.formId)],
+);

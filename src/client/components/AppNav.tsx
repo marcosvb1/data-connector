@@ -6,6 +6,8 @@ const LINKS = [
   { to: "/", label: "Sources" },
   { to: "/query", label: "Query" },
   { to: "/syncs", label: "Syncs" },
+  { to: "/crm", label: "CRM" },
+  { to: "/http", label: "HTTP" },
   { to: "/api-access", label: "API" },
   { to: "/ai", label: "AI" },
 ] as const;

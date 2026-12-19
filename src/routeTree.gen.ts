@@ -12,11 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as ApiAccessRouteImport } from './routes/api-access'
+import { Route as CrmRouteImport } from './routes/crm'
 import { Route as HealthRouteImport } from './routes/health'
+import { Route as HttpRouteImport } from './routes/http'
 import { Route as QueryRouteImport } from './routes/query'
 import { Route as SyncsIndexRouteImport } from './routes/syncs/index'
 import { Route as SyncsIdRouteImport } from './routes/syncs/$id'
 import { Route as ApiDataSourceRouteImport } from './routes/api/data/$source'
+import { Route as ApiOpenanalyticsSplatRouteImport } from './routes/api/openanalytics/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,9 +36,19 @@ const ApiAccessRoute = ApiAccessRouteImport.update({
   path: '/api-access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CrmRoute = CrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HealthRoute = HealthRouteImport.update({
   id: '/health',
   path: '/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HttpRoute = HttpRouteImport.update({
+  id: '/http',
+  path: '/http',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QueryRoute = QueryRouteImport.update({
@@ -58,37 +71,51 @@ const ApiDataSourceRoute = ApiDataSourceRouteImport.update({
   path: '/api/data/$source',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOpenanalyticsSplatRoute = ApiOpenanalyticsSplatRouteImport.update({
+  id: '/api/openanalytics/$',
+  path: '/api/openanalytics/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
   '/api-access': typeof ApiAccessRoute
+  '/crm': typeof CrmRoute
   '/health': typeof HealthRoute
+  '/http': typeof HttpRoute
   '/query': typeof QueryRoute
   '/syncs/$id': typeof SyncsIdRoute
   '/syncs/': typeof SyncsIndexRoute
   '/api/data/$source': typeof ApiDataSourceRoute
+  '/api/openanalytics/$': typeof ApiOpenanalyticsSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
   '/api-access': typeof ApiAccessRoute
+  '/crm': typeof CrmRoute
   '/health': typeof HealthRoute
+  '/http': typeof HttpRoute
   '/query': typeof QueryRoute
   '/syncs/$id': typeof SyncsIdRoute
   '/syncs': typeof SyncsIndexRoute
   '/api/data/$source': typeof ApiDataSourceRoute
+  '/api/openanalytics/$': typeof ApiOpenanalyticsSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ai': typeof AiRoute
   '/api-access': typeof ApiAccessRoute
+  '/crm': typeof CrmRoute
   '/health': typeof HealthRoute
+  '/http': typeof HttpRoute
   '/query': typeof QueryRoute
   '/syncs/$id': typeof SyncsIdRoute
   '/syncs/': typeof SyncsIndexRoute
   '/api/data/$source': typeof ApiDataSourceRoute
+  '/api/openanalytics/$': typeof ApiOpenanalyticsSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,42 +123,54 @@ export interface FileRouteTypes {
     | '/'
     | '/ai'
     | '/api-access'
+    | '/crm'
     | '/health'
+    | '/http'
     | '/query'
     | '/syncs/$id'
     | '/syncs/'
     | '/api/data/$source'
+    | '/api/openanalytics/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/ai'
     | '/api-access'
+    | '/crm'
     | '/health'
+    | '/http'
     | '/query'
     | '/syncs/$id'
     | '/syncs'
     | '/api/data/$source'
+    | '/api/openanalytics/$'
   id:
     | '__root__'
     | '/'
     | '/ai'
     | '/api-access'
+    | '/crm'
     | '/health'
+    | '/http'
     | '/query'
     | '/syncs/$id'
     | '/syncs/'
     | '/api/data/$source'
+    | '/api/openanalytics/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AiRoute: typeof AiRoute
   ApiAccessRoute: typeof ApiAccessRoute
+  CrmRoute: typeof CrmRoute
   HealthRoute: typeof HealthRoute
+  HttpRoute: typeof HttpRoute
   QueryRoute: typeof QueryRoute
   SyncsIdRoute: typeof SyncsIdRoute
   SyncsIndexRoute: typeof SyncsIndexRoute
   ApiDataSourceRoute: typeof ApiDataSourceRoute
+  ApiOpenanalyticsSplatRoute: typeof ApiOpenanalyticsSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -157,11 +196,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/crm': {
+      id: '/crm'
+      path: '/crm'
+      fullPath: '/crm'
+      preLoaderRoute: typeof CrmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/health': {
       id: '/health'
       path: '/health'
       fullPath: '/health'
       preLoaderRoute: typeof HealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/http': {
+      id: '/http'
+      path: '/http'
+      fullPath: '/http'
+      preLoaderRoute: typeof HttpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/query': {
@@ -192,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDataSourceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/openanalytics/$': {
+      id: '/api/openanalytics/$'
+      path: '/api/openanalytics/$'
+      fullPath: '/api/openanalytics/$'
+      preLoaderRoute: typeof ApiOpenanalyticsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -199,11 +259,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiRoute: AiRoute,
   ApiAccessRoute: ApiAccessRoute,
+  CrmRoute: CrmRoute,
   HealthRoute: HealthRoute,
+  HttpRoute: HttpRoute,
   QueryRoute: QueryRoute,
   SyncsIdRoute: SyncsIdRoute,
   SyncsIndexRoute: SyncsIndexRoute,
   ApiDataSourceRoute: ApiDataSourceRoute,
+  ApiOpenanalyticsSplatRoute: ApiOpenanalyticsSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
