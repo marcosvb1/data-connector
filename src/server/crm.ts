@@ -113,7 +113,7 @@ function cut(value: string) {
   return value.length > MAX_VALUE ? value.slice(0, MAX_VALUE) : value;
 }
 
-/** The touch the CRM reads campaigns from: the link's utm_* fields, referrer and landing page. */
+/** The touch the CRM reads campaigns from: the link's utm_* fields and the form's page. */
 function touchFrom(hidden: [string, string][]) {
   const utm = Object.fromEntries(
     hidden
@@ -127,9 +127,10 @@ function touchFrom(hidden: [string, string][]) {
     campaign: utm.campaign,
     term: utm.term,
     content: utm.content,
-    // The Form Builder's standard tracking fields (its src/lib/form.ts).
+    // The Form Builder keeps the page as `url` (older responses: landing_page
+    // and referrer); the visit itself is OpenAnalytics' to measure.
     referrer: page.referrer,
-    landing: page.landing_page,
+    landing: page.url ?? page.landing_page,
   };
   return Object.values(touch).some(Boolean) ? touch : undefined;
 }
