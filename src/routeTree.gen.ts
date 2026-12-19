@@ -19,6 +19,7 @@ import { Route as QueryRouteImport } from './routes/query'
 import { Route as SyncsIndexRouteImport } from './routes/syncs/index'
 import { Route as SyncsIdRouteImport } from './routes/syncs/$id'
 import { Route as ApiDataSourceRouteImport } from './routes/api/data/$source'
+import { Route as ApiOpenanalyticsSplatRouteImport } from './routes/api/openanalytics/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const ApiDataSourceRoute = ApiDataSourceRouteImport.update({
   path: '/api/data/$source',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOpenanalyticsSplatRoute = ApiOpenanalyticsSplatRouteImport.update({
+  id: '/api/openanalytics/$',
+  path: '/api/openanalytics/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/syncs/$id': typeof SyncsIdRoute
   '/syncs/': typeof SyncsIndexRoute
   '/api/data/$source': typeof ApiDataSourceRoute
+  '/api/openanalytics/$': typeof ApiOpenanalyticsSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/syncs/$id': typeof SyncsIdRoute
   '/syncs': typeof SyncsIndexRoute
   '/api/data/$source': typeof ApiDataSourceRoute
+  '/api/openanalytics/$': typeof ApiOpenanalyticsSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/syncs/$id': typeof SyncsIdRoute
   '/syncs/': typeof SyncsIndexRoute
   '/api/data/$source': typeof ApiDataSourceRoute
+  '/api/openanalytics/$': typeof ApiOpenanalyticsSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/syncs/$id'
     | '/syncs/'
     | '/api/data/$source'
+    | '/api/openanalytics/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/syncs/$id'
     | '/syncs'
     | '/api/data/$source'
+    | '/api/openanalytics/$'
   id:
     | '__root__'
     | '/'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/syncs/$id'
     | '/syncs/'
     | '/api/data/$source'
+    | '/api/openanalytics/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +170,7 @@ export interface RootRouteChildren {
   SyncsIdRoute: typeof SyncsIdRoute
   SyncsIndexRoute: typeof SyncsIndexRoute
   ApiDataSourceRoute: typeof ApiDataSourceRoute
+  ApiOpenanalyticsSplatRoute: typeof ApiOpenanalyticsSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDataSourceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/openanalytics/$': {
+      id: '/api/openanalytics/$'
+      path: '/api/openanalytics/$'
+      fullPath: '/api/openanalytics/$'
+      preLoaderRoute: typeof ApiOpenanalyticsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   SyncsIdRoute: SyncsIdRoute,
   SyncsIndexRoute: SyncsIndexRoute,
   ApiDataSourceRoute: ApiDataSourceRoute,
+  ApiOpenanalyticsSplatRoute: ApiOpenanalyticsSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -12,6 +12,9 @@ export default defineEveryApp({
   resources: {
     d1: ["DB"],
   },
+  // Other apps' Workers read OpenAnalytics here (src/server/openanalytics.ts):
+  // the route checks their x-read-key itself.
+  public: [{ path: "/api/openanalytics/**", methods: ["GET"] }],
   // The Form Builder app emits each response; they become the "forms" source
   // (src/server/forms.ts). A pattern can't name an app id with a hyphen, so
   // this takes every app event and the Worker keeps only
@@ -42,6 +45,20 @@ export default defineEveryApp({
     },
   },
   features: {
+    openanalytics: {
+      name: "OpenAnalytics for the other apps",
+      why: "The Form Builder and Open Links read OpenAnalytics' numbers through here: apps can't call one another directly.",
+      secrets: [
+        {
+          name: "GATEWAY_TOKEN",
+          how: "A personal access token (Settings → Access tokens), read only, bound to the analytics app.",
+        },
+        {
+          name: "READ_API_KEY",
+          how: "A random key; the apps that read put the same value in their OPENANALYTICS_READ_KEY.",
+        },
+      ],
+    },
     google: {
       name: "Google Analytics, Search Console and Sheets",
       why: "Adds GA4 properties and Search Console sites as sources, and syncs queries to Google Sheets.",
