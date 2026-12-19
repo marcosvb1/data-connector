@@ -47,11 +47,11 @@ export default defineEveryApp({
   features: {
     openanalytics: {
       name: "OpenAnalytics for the other apps",
-      why: "The Form Builder and Open Links read OpenAnalytics' numbers through here: apps can't call one another directly.",
+      why: "The Form Builder and Open Links read OpenAnalytics' numbers through here, so only this app talks to OpenAnalytics.",
       secrets: [
         {
-          name: "GATEWAY_TOKEN",
-          how: "A personal access token (Settings → Access tokens), read only, bound to the analytics app.",
+          name: "OPENANALYTICS_READ_KEY",
+          how: "The same value as OpenAnalytics' READ_API_KEY.",
         },
         {
           name: "READ_API_KEY",

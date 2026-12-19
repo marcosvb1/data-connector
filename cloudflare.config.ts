@@ -8,5 +8,8 @@ import manifest from "./everyapp.config.ts";
 // Cloudflare Vite plugin hides this file's imports from the Worker.
 export default defineConfig((ctx) => ({
   // The minute cron runs the sync tasks that are due (src/server/syncs.ts).
-  worker: everyAppWorker({ manifest, entrypoint, ctx, crons: ["* * * * *"] }),
+  // global_fetch_strictly_public: a fetch() to another app on the same zone
+  // (OpenAnalytics, the CRM collector) goes through the Gateway, not to the
+  // zone's origin (522).
+  worker: everyAppWorker({ manifest, entrypoint, ctx, crons: ["* * * * *"], compatibilityFlags: ["global_fetch_strictly_public"] }),
 }));
