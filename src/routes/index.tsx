@@ -66,7 +66,7 @@ function SourcesPage() {
       await setAccountBrand({ data: { id, brand } });
       await router.invalidate();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't save the brand.");
+      toast.error(error instanceof Error ? error.message : "Couldn't save the company.");
     }
   }
   const nameOf = Object.fromEntries(sources.map((s) => [s.key, s.name]));
@@ -117,7 +117,7 @@ function SourcesPage() {
         {accounts.length === 0 ? (
           <EmptyState title="No accounts yet" description="Add one from a source above and it will appear here." />
         ) : shown.length === 0 ? (
-          <EmptyState title="No accounts for this brand" description="Pick another brand, or set the brand on an account." />
+          <EmptyState title="No accounts for this company" description="Pick another company, or set the company on an account." />
         ) : (
           <Panel padded={false}>
             <Table data-testid="accounts-table">
@@ -126,7 +126,7 @@ function SourcesPage() {
                   <TableHead>Source</TableHead>
                   <TableHead>Account ID</TableHead>
                   <TableHead>Name</TableHead>
-                  <TableHead>Marca</TableHead>
+                  <TableHead>Empresa</TableHead>
                   <TableHead>Added</TableHead>
                   <TableHead className="w-12" />
                 </TableRow>
@@ -141,7 +141,7 @@ function SourcesPage() {
                       <BrandSelect
                         selectSize="sm"
                         wrapperClassName="w-48"
-                        aria-label={`Marca de ${account.name}`}
+                        aria-label={`Empresa de ${account.name}`}
                         value={account.brandId}
                         onValueChange={(brand) => void changeBrand(account.id, brand)}
                       />

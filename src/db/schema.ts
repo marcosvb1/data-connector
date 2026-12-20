@@ -13,7 +13,7 @@ export const accounts = sqliteTable(
     source: text("source").notNull(),
     externalId: text("external_id").notNull(),
     name: text("name").notNull(),
-    /** Marca da conta (etiqueta da lista do design system); nula = sem marca. Não muda acesso. */
+    /** Empresa da conta (etiqueta da lista do design system); nula = sem empresa. Não muda acesso. */
     brandId: brandId(),
     createdAt: integer("created_at").notNull(),
   },

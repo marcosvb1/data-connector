@@ -58,8 +58,8 @@ export const addAccountsInput = z
   .strict();
 
 /**
- * The brand an account most likely belongs to: by its domain (a site, a Search
- * Console property, a store) or by a name that is a brand's name (a GA4
+ * The company (brand) an account most likely belongs to: by its domain (a site, a Search
+ * Console property, a store) or by a name that is a company's name (a GA4
  * property called "PasseiMed"). Only a suggestion: the member can change it.
  */
 export function guessBrand(externalId: string, name: string): string | null {
@@ -101,7 +101,7 @@ export async function addAccounts(
   return inserted.length;
 }
 
-/** A marca é uma etiqueta: filtra e soma, não muda quem vê a conta. */
+/** A empresa é uma etiqueta: filtra e soma, não muda quem vê a conta. */
 export const accountBrandInput = z.object({ id: z.string().min(1), brand: brandInput }).strict();
 
 /** True when the member had an account with that id. */

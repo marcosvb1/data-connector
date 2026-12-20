@@ -52,7 +52,7 @@ export const tools = defineTools(
     },
     list_accounts: {
       description:
-        "List the accounts you added, with their source, account id, name and brand (a label for filtering and summing; it doesn't change access). Pass brand for one brand's accounts, or none for accounts without a brand.",
+        "List the accounts you added, with their source, account id, name and brand (the company id: a label for filtering and summing; it doesn't change access). Pass brand for one company's accounts, or none for accounts without one.",
       risk: "read",
       input: z.object({ source: z.enum(SOURCE_KEYS).optional(), brand: brandFilterInput }).strict(),
       handler: async ({ source, brand }, { user }) =>
@@ -66,7 +66,7 @@ export const tools = defineTools(
     },
     update_account_brand: {
       description:
-        "Set the brand of one of your accounts (id from list_accounts), or null to clear it. A brand is a label for filtering and summing; it doesn't change who sees the account.",
+        "Set the company (brand id) of one of your accounts (id from list_accounts), or null to clear it. It is a label for filtering and summing; it doesn't change who sees the account.",
       risk: "write",
       input: accountBrandInput,
       handler: async ({ id, brand }, { user }) => {
