@@ -42,7 +42,10 @@ export const tools = defineTools(
           SOURCE_KEYS.map(async (key) => ({
             source: key,
             name: SOURCES[key].name,
-            state: await providerState(SOURCES[key].provider),
+            state:
+              SOURCES[key].provider === "local"
+                ? ("ready" as const)
+                : await providerState(SOURCES[key].provider as Exclude<(typeof SOURCES)[typeof key]["provider"], "local">),
           })),
         ),
     },

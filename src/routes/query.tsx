@@ -2,7 +2,8 @@ import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-r
 import { ArrowDown, ArrowUp, RefreshCw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Page } from "@/client/components/AppNav";
+import { AppShell } from "@/client/components/AppShell";
+import { Panel } from "@/client/components/blocks";
 import { CheckRow } from "@/client/components/CheckRow";
 import { Choice } from "@/client/components/Choice";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
@@ -23,7 +24,6 @@ import { Label } from "@/client/components/ui/label";
 import {
   Table,
   TableBody,
-  TableCard,
   TableCell,
   TableHead,
   TableHeader,
@@ -124,7 +124,7 @@ function Builder({ data }: { data: Loaded }) {
   const presetValue = spec.dateFrom !== null || spec.datePreset === null ? CUSTOM : spec.datePreset;
 
   return (
-    <Page>
+    <AppShell>
       <PageHeader
         title="Query"
         description={data.open ? data.open.name : undefined}
@@ -324,7 +324,7 @@ function Builder({ data }: { data: Loaded }) {
           Syncs made from it are deleted too.
         </ConfirmDialog>
       ) : null}
-    </Page>
+    </AppShell>
   );
 }
 
@@ -348,10 +348,10 @@ function NameDialog({ pending, onClose, onSave }: { pending: boolean; onClose: (
             <Input id="query-name" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" size="lg" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!name.trim()} pending={pending}>
+            <Button type="submit" size="lg" disabled={!name.trim()} pending={pending}>
               Save
             </Button>
           </DialogFooter>
@@ -406,7 +406,7 @@ function Preview({ result }: { result: Result }) {
         <EmptyState title="No rows" description="Nothing matched these dates and accounts." />
       ) : (
         <>
-          <TableCard>
+          <Panel padded={false}>
             <Table data-testid="preview-table">
               <TableHeader>
                 <TableRow>
@@ -450,7 +450,7 @@ function Preview({ result }: { result: Result }) {
                 ))}
               </TableBody>
             </Table>
-          </TableCard>
+          </Panel>
           <div className="flex items-center justify-end gap-2 text-sm">
             <span className="text-muted-foreground">
               Page {page + 1} of {pages}

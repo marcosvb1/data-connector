@@ -5,6 +5,7 @@ import { z } from "zod";
 import * as accounts from "@/server/accounts";
 import { SOURCES, SOURCE_KEYS } from "@/server/catalog";
 import { SourceError, connectLink, providerState } from "@/server/gateway";
+import { listResponseForms } from "@/server/forms";
 import { listAvailable } from "@/server/providers";
 
 export const getSourcesPage = createServerFn()
@@ -15,6 +16,8 @@ export const getSourcesPage = createServerFn()
       "google-data": await providerState("google-data"),
       stripe: await providerState("stripe"),
       shopify: await providerState("shopify"),
+      // Forms come from the Form Builder app: nothing to set up here.
+      local: "ready" as const,
     };
     return {
       sources: SOURCE_KEYS.map((key) => {
@@ -25,7 +28,8 @@ export const getSourcesPage = createServerFn()
           name: SOURCES[key].name,
           accountNoun: SOURCES[key].accountNoun,
           state,
-          connectUrl: state === "connect" ? connectLink(provider, returnTo) : null,
+          connectUrl:
+            state === "connect" && provider !== "local" ? connectLink(provider, returnTo) : null,
         };
       }),
       accounts: await accounts.listAccounts(user.id),
@@ -41,7 +45,10 @@ export const getAvailableAccounts = createServerFn({ method: "POST" })
   .validator((data: unknown) => availableInput.parse(data))
   .handler(async ({ data, context: { user } }) => {
     try {
-      const found = await listAvailable(data.source, undefined, data.shopifyHost);
+      const found =
+        data.source === "forms"
+          ? await listResponseForms(user.id)
+          : await listAvailable(data.source, undefined, data.shopifyHost);
       const owned = new Set(
         (await accounts.listAccounts(user.id, data.source)).map((a) => a.externalId),
       );
@@ -59,13 +66,17 @@ export const addAccounts = createServerFn({ method: "POST" })
   .middleware([ensureUserMiddleware])
   .validator((data: unknown) => accounts.addAccountsInput.parse(data))
   .handler(async ({ data, context: { user } }) => {
-    if ((await providerState(SOURCES[data.source].provider)) !== "ready") {
+    const provider = SOURCES[data.source].provider;
+    if (provider !== "local" && (await providerState(provider)) !== "ready") {
       throw new Error(`${SOURCES[data.source].name} isn't set up yet.`);
     }
     // Only accounts the source lists for this member are added.
     const shopifyHost = data.source === "shopify" ? data.accounts[0]?.externalId : undefined;
     const available = new Set(
-      (await listAvailable(data.source, undefined, shopifyHost)).map((a) => a.externalId),
+      (data.source === "forms"
+        ? await listResponseForms(user.id)
+        : await listAvailable(data.source, undefined, shopifyHost)
+      ).map((a) => a.externalId),
     );
     const picked = data.accounts.filter((a) => available.has(a.externalId));
     if (!picked.length) throw new Error("None of those accounts are available.");

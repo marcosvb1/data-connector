@@ -1,6 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Page } from "@/client/components/AppNav";
+import { AppShell } from "@/client/components/AppShell";
+import { Panel } from "@/client/components/blocks";
 import { Choice } from "@/client/components/Choice";
 import { EmptyState } from "@/client/components/EmptyState";
 import { PageHeader } from "@/client/components/PageHeader";
@@ -20,7 +21,6 @@ import { Switch } from "@/client/components/ui/switch";
 import {
   Table,
   TableBody,
-  TableCard,
   TableCell,
   TableHead,
   TableHeader,
@@ -46,7 +46,7 @@ function SyncsPage() {
   const ready = sheets.state === "ready";
 
   return (
-    <Page>
+    <AppShell>
       <PageHeader
         title="Sheet syncs"
         actions={
@@ -69,7 +69,7 @@ function SyncsPage() {
       {tasks.length === 0 ? (
         <EmptyState title="No syncs yet" description="Create one and it will appear here." />
       ) : (
-        <TableCard>
+        <Panel padded={false}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -100,11 +100,11 @@ function SyncsPage() {
               ))}
             </TableBody>
           </Table>
-        </TableCard>
+        </Panel>
       )}
 
       {creating ? <CreateDialog savedQueries={savedQueries} onClose={() => setCreating(false)} /> : null}
-    </Page>
+    </AppShell>
   );
 }
 
@@ -233,10 +233,10 @@ function CreateDialog({
             </Alert>
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" size="lg" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" pending={pending} disabled={!name.trim() || !queryId || !spreadsheetId || !tab.trim()}>
+            <Button type="submit" size="lg" pending={pending} disabled={!name.trim() || !queryId || !spreadsheetId || !tab.trim()}>
               Create sync
             </Button>
           </DialogFooter>

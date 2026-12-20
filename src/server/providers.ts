@@ -77,6 +77,9 @@ export async function listAvailable(
         },
       ];
     }
+    case "forms":
+      // Kept by this app (src/server/forms.ts), not read from a provider.
+      throw new Error("Forms are read from src/server/forms.ts");
     case "shopify": {
       const host = normalizeShopifyHost(shopifyHost ?? "");
       if (!host) throw new SourceError("Enter the store's myshopify.com address.");
@@ -224,6 +227,9 @@ export async function fetchRows(
       }
       return finish(groups, withDate, range);
     }
+    case "forms":
+      // Kept by this app (src/server/forms.ts), not read from a provider.
+      throw new Error("Forms are read from src/server/forms.ts");
     case "shopify": {
       const groups = new Map<string, Row>();
       let after: string | null = null;

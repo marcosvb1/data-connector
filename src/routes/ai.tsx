@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Page } from "@/client/components/AppNav";
+import { AppShell } from "@/client/components/AppShell";
 import { CopyButton } from "@/client/components/CopyButton";
 import { PageHeader } from "@/client/components/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/client/components/ui/card";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/ai")({
 function AiPage() {
   const { mcpUrl, tools } = Route.useLoaderData();
   return (
-    <Page>
+    <AppShell>
       <PageHeader title="AI tools" description="Ask an AI chat about your data. It reads only your accounts and saved queries." />
       <Card>
         <CardHeader>
@@ -47,6 +47,6 @@ function AiPage() {
           </dl>
         </CardContent>
       </Card>
-    </Page>
+    </AppShell>
   );
 }
