@@ -30,7 +30,7 @@ export function Choice({
         if (next !== null) onChange(next as string);
       }}
     >
-      <SelectTrigger id={id} data-testid={testId} className="w-full">
+      <SelectTrigger id={id} data-testid={testId} size="lg" className="w-full">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

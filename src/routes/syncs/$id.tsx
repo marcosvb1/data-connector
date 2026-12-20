@@ -2,7 +2,8 @@ import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-r
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Page } from "@/client/components/AppNav";
+import { AppShell } from "@/client/components/AppShell";
+import { Panel } from "@/client/components/blocks";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { EmptyState } from "@/client/components/EmptyState";
 import { PageHeader } from "@/client/components/PageHeader";
@@ -24,7 +25,6 @@ import { Switch } from "@/client/components/ui/switch";
 import {
   Table,
   TableBody,
-  TableCard,
   TableCell,
   TableHead,
   TableHeader,
@@ -72,12 +72,12 @@ function TaskPage() {
 
   if (!found) {
     return (
-      <Page>
+      <AppShell>
         <PageHeader title="Sync" backLink={back} />
         <div data-testid="sync-missing">
           <EmptyState kind="filtered" title="Sync not found" description="It was deleted, or it isn't yours." />
         </div>
-      </Page>
+      </AppShell>
     );
   }
   const { task, runs } = found;
@@ -95,7 +95,7 @@ function TaskPage() {
   }
 
   return (
-    <Page>
+    <AppShell>
       <PageHeader
         title={task.name}
         backLink={back}
@@ -149,7 +149,7 @@ function TaskPage() {
         {runs.length === 0 ? (
           <EmptyState title="No runs yet" description="Runs appear here as they start." />
         ) : (
-          <TableCard>
+          <Panel padded={false}>
             <Table data-testid="runs-table">
               <TableHeader>
                 <TableRow>
@@ -183,7 +183,7 @@ function TaskPage() {
                 ))}
               </TableBody>
             </Table>
-          </TableCard>
+          </Panel>
         )}
       </section>
 
@@ -214,7 +214,7 @@ function TaskPage() {
           Its run history is deleted too.
         </ConfirmDialog>
       ) : null}
-    </Page>
+    </AppShell>
   );
 }
 
@@ -275,10 +275,10 @@ function BackfillDialog({
             </Alert>
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" size="lg" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" pending={pending} disabled={!from || !to || from > to}>
+            <Button type="submit" size="lg" pending={pending} disabled={!from || !to || from > to}>
               Start backfill
             </Button>
           </DialogFooter>
