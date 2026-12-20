@@ -1,4 +1,5 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { brandId } from "./columns";
 
 // Every row carries the Gateway's user id (`user.id`) of the member who owns
 // it, and every query filters by it. Times are epoch milliseconds.
@@ -12,6 +13,8 @@ export const accounts = sqliteTable(
     source: text("source").notNull(),
     externalId: text("external_id").notNull(),
     name: text("name").notNull(),
+    /** Empresa da conta (etiqueta da lista do design system); nula = sem empresa. Não muda acesso. */
+    brandId: brandId(),
     createdAt: integer("created_at").notNull(),
   },
   (table) => [

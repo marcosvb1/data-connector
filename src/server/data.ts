@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { queryCache } from "@/db/schema";
 import { listAccounts, type Account } from "@/server/accounts";
+import { brandFilterInput } from "@/server/base/brands";
 import {
   DATE_PRESETS,
   SOURCES,
@@ -33,6 +34,8 @@ export const querySpecInput = z.object({
   dateFrom: z.string().max(10).nullish(),
   dateTo: z.string().max(10).nullish(),
   accounts: z.array(z.string().min(1).max(600)).max(200).default([]),
+  /** Só as contas desta empresa (etiqueta). Não fica na consulta salva. */
+  brand: brandFilterInput,
 });
 export type QuerySpec = z.infer<typeof querySpecInput>;
 
@@ -86,10 +89,12 @@ export async function resolveQuery(userId: string, spec: QuerySpec) {
     range = presetRange(preset);
   }
 
-  const owned = await listAccounts(userId, source === "all" ? undefined : source);
+  const owned = await listAccounts(userId, source === "all" ? undefined : source, spec.brand);
   if (owned.length === 0) {
     throw new QueryError(
-      `No connected accounts for ${source === "all" ? "any source" : SOURCES[source].name}. Add one on the Sources page of this app.`,
+      spec.brand
+        ? `No accounts of that company for ${source === "all" ? "any source" : SOURCES[source].name}. Set an account's company on the Sources page.`
+        : `No connected accounts for ${source === "all" ? "any source" : SOURCES[source].name}. Add one on the Sources page of this app.`,
     );
   }
   const idOf = (account: Account) =>
