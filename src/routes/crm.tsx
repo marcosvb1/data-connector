@@ -1,6 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { Page } from "@/client/components/AppNav";
+import { AppShell } from "@/client/components/AppShell";
+import { Panel } from "@/client/components/blocks";
 import { Choice } from "@/client/components/Choice";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { EmptyState } from "@/client/components/EmptyState";
@@ -21,7 +22,6 @@ import { Switch } from "@/client/components/ui/switch";
 import {
   Table,
   TableBody,
-  TableCard,
   TableCell,
   TableHead,
   TableHeader,
@@ -60,7 +60,7 @@ function CrmPage() {
   }
 
   return (
-    <Page>
+    <AppShell>
       <PageHeader
         title="Send to CRM"
         description="Each new Form Builder response goes to the OpenCRM's form collector, which files the person by email and keeps the answers on their Website activity."
@@ -73,7 +73,7 @@ function CrmPage() {
           description="Add one with the CRM's tracking site id. Responses from then on are sent; earlier ones stay here."
         />
       ) : (
-        <TableCard>
+        <Panel padded={false}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -121,7 +121,7 @@ function CrmPage() {
               ))}
             </TableBody>
           </Table>
-        </TableCard>
+        </Panel>
       )}
 
       {destinations.some((d) => d.lastError) ? (
@@ -162,7 +162,7 @@ function CrmPage() {
           New responses from {formName(removing.formId)} stop going to the CRM. What the CRM already has stays there.
         </ConfirmDialog>
       ) : null}
-    </Page>
+    </AppShell>
   );
 }
 
@@ -261,10 +261,10 @@ function DestinationDialog({
             </Alert>
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" size="lg" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" pending={pending} disabled={!crmUrl.trim() || !siteId || !pageHost.trim()}>
+            <Button type="submit" size="lg" pending={pending} disabled={!crmUrl.trim() || !siteId || !pageHost.trim()}>
               Save
             </Button>
           </DialogFooter>

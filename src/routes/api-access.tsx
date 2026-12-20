@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Page } from "@/client/components/AppNav";
+import { AppShell } from "@/client/components/AppShell";
 import { Choice } from "@/client/components/Choice";
 import { CopyButton } from "@/client/components/CopyButton";
 import { EmptyState } from "@/client/components/EmptyState";
@@ -35,7 +35,7 @@ function ApiPage() {
   const csv = url ? `${url}&format=csv` : null;
 
   return (
-    <Page>
+    <AppShell>
       <PageHeader title="Data API" />
 
       {savedQueries.length ? (
@@ -86,7 +86,7 @@ function ApiPage() {
           </dl>
         </CardContent>
       </Card>
-    </Page>
+    </AppShell>
   );
 }
 

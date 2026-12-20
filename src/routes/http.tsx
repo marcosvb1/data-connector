@@ -1,6 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { Page } from "@/client/components/AppNav";
+import { AppShell } from "@/client/components/AppShell";
+import { Panel } from "@/client/components/blocks";
 import { Choice } from "@/client/components/Choice";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { CopyButton } from "@/client/components/CopyButton";
@@ -22,7 +23,6 @@ import { Switch } from "@/client/components/ui/switch";
 import {
   Table,
   TableBody,
-  TableCard,
   TableCell,
   TableHead,
   TableHeader,
@@ -69,7 +69,7 @@ function HttpPage() {
   }
 
   return (
-    <Page>
+    <AppShell>
       <PageHeader
         title="HTTP requests"
         description="Each new Form Builder response is POSTed as JSON to an address of yours: n8n, Make, Zapier or your own API."
@@ -84,7 +84,7 @@ function HttpPage() {
           description="Add an address. Responses from then on are sent; earlier ones stay here."
         />
       ) : (
-        <TableCard>
+        <Panel padded={false}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -160,7 +160,7 @@ function HttpPage() {
               ))}
             </TableBody>
           </Table>
-        </TableCard>
+        </Panel>
       )}
 
       {destinations.some((d) => d.lastError) ? (
@@ -213,7 +213,7 @@ function HttpPage() {
           address.
         </ConfirmDialog>
       ) : null}
-    </Page>
+    </AppShell>
   );
 }
 
@@ -309,10 +309,10 @@ function DestinationDialog({
             </Alert>
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" size="lg" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" pending={pending} disabled={!url.trim()}>
+            <Button type="submit" size="lg" pending={pending} disabled={!url.trim()}>
               Save
             </Button>
           </DialogFooter>

@@ -2,7 +2,8 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Page } from "@/client/components/AppNav";
+import { AppShell } from "@/client/components/AppShell";
+import { Panel } from "@/client/components/blocks";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { EmptyState } from "@/client/components/EmptyState";
 import { PageHeader } from "@/client/components/PageHeader";
@@ -24,7 +25,6 @@ import { Spinner } from "@/client/components/ui/spinner";
 import {
   Table,
   TableBody,
-  TableCard,
   TableCell,
   TableHead,
   TableHeader,
@@ -57,7 +57,7 @@ function SourcesPage() {
   const nameOf = Object.fromEntries(sources.map((s) => [s.key, s.name]));
 
   return (
-    <Page>
+    <AppShell>
       <PageHeader title="Sources" />
 
       <section className="grid gap-4 sm:grid-cols-2">
@@ -99,7 +99,7 @@ function SourcesPage() {
         {accounts.length === 0 ? (
           <EmptyState title="No accounts yet" description="Add one from a source above and it will appear here." />
         ) : (
-          <TableCard>
+          <Panel padded={false}>
             <Table data-testid="accounts-table">
               <TableHeader>
                 <TableRow>
@@ -133,7 +133,7 @@ function SourcesPage() {
                 ))}
               </TableBody>
             </Table>
-          </TableCard>
+          </Panel>
         )}
       </section>
 
@@ -171,7 +171,7 @@ function SourcesPage() {
           Saved queries that pick it will no longer include it.
         </ConfirmDialog>
       ) : null}
-    </Page>
+    </AppShell>
   );
 }
 
@@ -256,7 +256,7 @@ function AddAccountsDialog({
                 onChange={(event) => setHost(event.target.value)}
               />
             </div>
-            <Button type="submit" variant="outline" pending={loading}>
+            <Button type="submit" size="lg" variant="outline" pending={loading}>
               Find store
             </Button>
           </form>
