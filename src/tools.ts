@@ -3,7 +3,8 @@
 // saved queries.
 import { ToolError, defineTools } from "@every-app/sdk/server";
 import { z } from "zod";
-import { listAccounts } from "@/server/accounts";
+import { accountBrandInput, listAccounts, setAccountBrand } from "@/server/accounts";
+import { brandFilterInput } from "@/server/base/brands";
 import { DATE_PRESETS, SOURCES, SOURCE_KEYS, fieldsOf } from "@/server/catalog";
 import { QueryError, runQuery, type QuerySpec } from "@/server/data";
 import { providerState } from "@/server/gateway";
@@ -50,15 +51,28 @@ export const tools = defineTools(
         ),
     },
     list_accounts: {
-      description: "List the accounts you added, with their source and account id.",
+      description:
+        "List the accounts you added, with their source, account id, name and brand (a label for filtering and summing; it doesn't change access). Pass brand for one brand's accounts, or none for accounts without a brand.",
       risk: "read",
-      input: z.object({ source: z.enum(SOURCE_KEYS).optional() }).strict(),
-      handler: async ({ source }, { user }) =>
-        (await listAccounts(user.id, source)).map((a) => ({
+      input: z.object({ source: z.enum(SOURCE_KEYS).optional(), brand: brandFilterInput }).strict(),
+      handler: async ({ source, brand }, { user }) =>
+        (await listAccounts(user.id, source, brand)).map((a) => ({
+          id: a.id,
           source: a.source,
           account_id: a.externalId,
           name: a.name,
+          brand: a.brandId,
         })),
+    },
+    update_account_brand: {
+      description:
+        "Set the brand of one of your accounts (id from list_accounts), or null to clear it. A brand is a label for filtering and summing; it doesn't change who sees the account.",
+      risk: "write",
+      input: accountBrandInput,
+      handler: async ({ id, brand }, { user }) => {
+        if (!(await setAccountBrand(user.id, id, brand))) throw new ToolError("No account with that id.");
+        return { id, brand: brand ?? null };
+      },
     },
     list_fields: {
       description: "List the fields (dimensions and metrics) a source has, or every source's with 'all'.",
@@ -78,6 +92,7 @@ export const tools = defineTools(
           date_from: z.string().optional().describe("YYYY-MM-DD"),
           date_to: z.string().optional().describe("YYYY-MM-DD"),
           accounts: z.array(z.string()).optional().describe("Account ids; all when left out"),
+          brand: brandFilterInput,
           limit,
         })
         .strict(),
@@ -91,6 +106,7 @@ export const tools = defineTools(
             dateFrom: input.date_from,
             dateTo: input.date_to,
             accounts: input.accounts ?? [],
+            brand: input.brand,
           },
           input.limit,
         ),

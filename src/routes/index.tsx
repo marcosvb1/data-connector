@@ -3,6 +3,7 @@ import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/client/components/AppShell";
+import { BrandFilter, BrandSelect } from "@/client/components/brand";
 import { Panel } from "@/client/components/blocks";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { EmptyState } from "@/client/components/EmptyState";
@@ -35,6 +36,7 @@ import {
   getAvailableAccounts,
   getSourcesPage,
   removeAccount,
+  setAccountBrand,
 } from "@/serverFunctions/sources";
 
 export const Route = createFileRoute("/")({
@@ -54,6 +56,19 @@ function SourcesPage() {
   const [adding, setAdding] = useState<Source | null>(null);
   const [removing, setRemoving] = useState<(typeof accounts)[number] | null>(null);
   const [pending, setPending] = useState(false);
+  const [brandFilter, setBrandFilter] = useState<string | undefined>(undefined);
+  const shown = accounts.filter((a) =>
+    brandFilter === undefined ? true : brandFilter === "none" ? !a.brandId : a.brandId === brandFilter,
+  );
+
+  async function changeBrand(id: string, brand: string | null) {
+    try {
+      await setAccountBrand({ data: { id, brand } });
+      await router.invalidate();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't save the brand.");
+    }
+  }
   const nameOf = Object.fromEntries(sources.map((s) => [s.key, s.name]));
 
   return (
@@ -95,9 +110,14 @@ function SourcesPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Your accounts</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Your accounts</h2>
+          {accounts.length ? <BrandFilter value={brandFilter} onValueChange={setBrandFilter} /> : null}
+        </div>
         {accounts.length === 0 ? (
           <EmptyState title="No accounts yet" description="Add one from a source above and it will appear here." />
+        ) : shown.length === 0 ? (
+          <EmptyState title="No accounts for this brand" description="Pick another brand, or set the brand on an account." />
         ) : (
           <Panel padded={false}>
             <Table data-testid="accounts-table">
@@ -106,16 +126,26 @@ function SourcesPage() {
                   <TableHead>Source</TableHead>
                   <TableHead>Account ID</TableHead>
                   <TableHead>Name</TableHead>
+                  <TableHead>Marca</TableHead>
                   <TableHead>Added</TableHead>
                   <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {accounts.map((account) => (
+                {shown.map((account) => (
                   <TableRow key={account.id}>
                     <TableCell>{nameOf[account.source]}</TableCell>
                     <TableCell className="font-mono text-xs break-all">{account.externalId}</TableCell>
                     <TableCell>{account.name}</TableCell>
+                    <TableCell>
+                      <BrandSelect
+                        selectSize="sm"
+                        wrapperClassName="w-48"
+                        aria-label={`Marca de ${account.name}`}
+                        value={account.brandId}
+                        onValueChange={(brand) => void changeBrand(account.id, brand)}
+                      />
+                    </TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">
                       {new Date(account.createdAt).toLocaleDateString()}
                     </TableCell>

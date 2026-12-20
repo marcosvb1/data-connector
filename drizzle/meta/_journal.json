@@ -29,6 +29,13 @@
       "when": 1797637012746,
       "tag": "0003_http-destinations",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797789656183,
+      "tag": "0004_account-brand",
+      "breakpoints": true
     }
   ]
 }

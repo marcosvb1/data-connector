@@ -54,7 +54,7 @@ beforeAll(async () => {
 });
 
 describe("tools", () => {
-  it("lists the six read tools", async () => {
+  it("lists the six read tools and the brand tool", async () => {
     const { tools: listed } = await listTools(tools);
     expect(listed.map(({ name, risk }) => [name, risk])).toEqual([
       ["list_accounts", "read"],
@@ -63,6 +63,7 @@ describe("tools", () => {
       ["list_sources", "read"],
       ["query_data", "read"],
       ["run_saved_query", "read"],
+      ["update_account_brand", "write"],
     ]);
   });
 
@@ -76,7 +77,7 @@ describe("tools", () => {
 
   it("lists only the caller's accounts", async () => {
     expect(text(await callTool(tools, "list_accounts", {}, { user: { id: "ana" } }))).toEqual([
-      { source: "ga4", account_id: "111", name: "Ana's site" },
+      expect.objectContaining({ source: "ga4", account_id: "111", name: "Ana's site", brand: null }),
     ]);
     expect(text(await callTool(tools, "list_accounts", {}, { user: { id: "bo" } }))).toEqual([]);
   });

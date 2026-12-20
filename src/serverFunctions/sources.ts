@@ -83,6 +83,13 @@ export const addAccounts = createServerFn({ method: "POST" })
     return { added: await accounts.addAccounts(user.id, data.source, picked) };
   });
 
+export const setAccountBrand = createServerFn({ method: "POST" })
+  .middleware([ensureUserMiddleware])
+  .validator((data: unknown) => accounts.accountBrandInput.parse(data))
+  .handler(async ({ data, context: { user } }) => ({
+    changed: await accounts.setAccountBrand(user.id, data.id, data.brand),
+  }));
+
 export const removeAccount = createServerFn({ method: "POST" })
   .middleware([ensureUserMiddleware])
   .validator((data: unknown) => accounts.removeAccountInput.parse(data))
