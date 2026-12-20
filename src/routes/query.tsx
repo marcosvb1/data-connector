@@ -1,4 +1,9 @@
-import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import {
+  Link,
+  createFileRoute,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, RefreshCw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -9,9 +14,18 @@ import { Choice } from "@/client/components/Choice";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { EmptyState } from "@/client/components/EmptyState";
 import { PageHeader } from "@/client/components/PageHeader";
-import { Alert, AlertDescription, AlertTitle } from "@/client/components/ui/alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/client/components/ui/alert";
 import { Button } from "@/client/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/client/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/client/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -29,7 +43,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/table";
-import { deleteQueryFn, getQueryPage, runQueryFn, saveQueryFn } from "@/serverFunctions/query";
+import {
+  deleteQueryFn,
+  getQueryPage,
+  runQueryFn,
+  saveQueryFn,
+} from "@/serverFunctions/query";
 
 export const Route = createFileRoute("/query")({
   validateSearch: (search: Record<string, unknown>): { saved?: string } =>
@@ -56,7 +75,14 @@ const PAGE_SIZE = 25;
 
 function initialSpec(open: Loaded["open"]): Spec {
   if (!open) {
-    return { source: "ga4", fields: [], datePreset: "last_30d", dateFrom: null, dateTo: null, accounts: [] };
+    return {
+      source: "ga4",
+      fields: [],
+      datePreset: "last_30d",
+      dateFrom: null,
+      dateTo: null,
+      accounts: [],
+    };
   }
   return {
     source: open.source,
@@ -83,14 +109,23 @@ function Builder({ data }: { data: Loaded }) {
   const [running, setRunning] = useState<"run" | "refresh" | null>(null);
   const [saving, setSaving] = useState(false);
   const [naming, setNaming] = useState(false);
-  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null);
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(
+    null,
+  );
 
-  const source = data.sources.find((s) => s.key === spec.source) ?? data.sources[0]!;
-  const accounts = data.accounts.filter((a) => spec.source === "all" || a.source === spec.source);
-  const accountId = (a: (typeof accounts)[number]) => (spec.source === "all" ? `${a.source}__${a.externalId}` : a.externalId);
-  const update = (change: Partial<Spec>) => setSpec((current) => ({ ...current, ...change }));
+  const source =
+    data.sources.find((s) => s.key === spec.source) ?? data.sources[0]!;
+  const accounts = data.accounts.filter(
+    (a) => spec.source === "all" || a.source === spec.source,
+  );
+  const accountId = (a: (typeof accounts)[number]) =>
+    spec.source === "all" ? `${a.source}__${a.externalId}` : a.externalId;
+  const update = (change: Partial<Spec>) =>
+    setSpec((current) => ({ ...current, ...change }));
   const toggle = (list: string[], value: string, on: boolean) =>
-    on ? [...list.filter((v) => v !== value), value] : list.filter((v) => v !== value);
+    on
+      ? [...list.filter((v) => v !== value), value]
+      : list.filter((v) => v !== value);
 
   async function run(refresh: boolean) {
     setRunning(refresh ? "refresh" : "run");
@@ -109,10 +144,13 @@ function Builder({ data }: { data: Loaded }) {
   async function save(name: string, asNew: boolean) {
     setSaving(true);
     try {
-      const saved = await saveQueryFn({ data: { id: asNew ? undefined : data.open?.id, name, spec } });
+      const saved = await saveQueryFn({
+        data: { id: asNew ? undefined : data.open?.id, name, spec },
+      });
       toast.success("Query saved");
       setNaming(false);
-      if (saved.id !== data.open?.id) await navigate({ to: "/query", search: { saved: saved.id } });
+      if (saved.id !== data.open?.id)
+        await navigate({ to: "/query", search: { saved: saved.id } });
       else await router.invalidate();
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Couldn't save it.");
@@ -121,7 +159,10 @@ function Builder({ data }: { data: Loaded }) {
     }
   }
 
-  const presetValue = spec.dateFrom !== null || spec.datePreset === null ? CUSTOM : spec.datePreset;
+  const presetValue =
+    spec.dateFrom !== null || spec.datePreset === null
+      ? CUSTOM
+      : spec.datePreset;
 
   return (
     <AppShell>
@@ -135,7 +176,11 @@ function Builder({ data }: { data: Loaded }) {
               render={
                 <Link
                   to="/api-access"
-                  search={data.open ? { saved: data.open.id } : { spec: JSON.stringify(spec) }}
+                  search={
+                    data.open
+                      ? { saved: data.open.id }
+                      : { spec: JSON.stringify(spec) }
+                  }
                 />
               }
             >
@@ -150,7 +195,9 @@ function Builder({ data }: { data: Loaded }) {
               variant="outline"
               disabled={spec.fields.length === 0}
               pending={saving && !naming}
-              onClick={() => (data.open ? save(data.open.name, false) : setNaming(true))}
+              onClick={() =>
+                data.open ? save(data.open.name, false) : setNaming(true)
+              }
             >
               Save
             </Button>
@@ -174,10 +221,21 @@ function Builder({ data }: { data: Loaded }) {
                   id="source"
                   testId="source-select"
                   value={spec.source}
-                  items={data.sources.map((s) => ({ value: s.key, label: s.name }))}
+                  items={data.sources.map((s) => ({
+                    value: s.key,
+                    label: s.name,
+                  }))}
                   onChange={(value) => {
-                    const known = new Set(data.sources.find((s) => s.key === value)?.fields.map((f) => f.key));
-                    update({ source: value, fields: spec.fields.filter((f) => known.has(f)), accounts: [] });
+                    const known = new Set(
+                      data.sources
+                        .find((s) => s.key === value)
+                        ?.fields.map((f) => f.key),
+                    );
+                    update({
+                      source: value,
+                      fields: spec.fields.filter((f) => known.has(f)),
+                      accounts: [],
+                    });
                   }}
                 />
               </div>
@@ -187,11 +245,22 @@ function Builder({ data }: { data: Loaded }) {
                   id="dates"
                   testId="date-select"
                   value={presetValue}
-                  items={[...data.presets, { value: CUSTOM, label: "Custom range" }]}
+                  items={[
+                    ...data.presets,
+                    { value: CUSTOM, label: "Custom range" },
+                  ]}
                   onChange={(value) =>
                     value === CUSTOM
-                      ? update({ datePreset: null, dateFrom: spec.dateFrom ?? "", dateTo: spec.dateTo ?? "" })
-                      : update({ datePreset: value, dateFrom: null, dateTo: null })
+                      ? update({
+                          datePreset: null,
+                          dateFrom: spec.dateFrom ?? "",
+                          dateTo: spec.dateTo ?? "",
+                        })
+                      : update({
+                          datePreset: value,
+                          dateFrom: null,
+                          dateTo: null,
+                        })
                   }
                 />
               </div>
@@ -200,18 +269,30 @@ function Builder({ data }: { data: Loaded }) {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="from">From</Label>
-                  <Input id="from" type="date" value={spec.dateFrom ?? ""} onChange={(e) => update({ dateFrom: e.target.value })} />
+                  <Input
+                    id="from"
+                    type="date"
+                    value={spec.dateFrom ?? ""}
+                    onChange={(e) => update({ dateFrom: e.target.value })}
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="to">To</Label>
-                  <Input id="to" type="date" value={spec.dateTo ?? ""} onChange={(e) => update({ dateTo: e.target.value })} />
+                  <Input
+                    id="to"
+                    type="date"
+                    value={spec.dateTo ?? ""}
+                    onChange={(e) => update({ dateTo: e.target.value })}
+                  />
                 </div>
               </div>
             ) : null}
 
             {(["dimension", "metric"] as const).map((kind) => (
               <fieldset key={kind} className="space-y-2">
-                <legend className="text-sm font-medium">{kind === "dimension" ? "Dimensions" : "Metrics"}</legend>
+                <legend className="text-sm font-medium">
+                  {kind === "dimension" ? "Dimensions" : "Metrics"}
+                </legend>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
                   {source.fields
                     .filter((f) => f.kind === kind)
@@ -220,7 +301,9 @@ function Builder({ data }: { data: Loaded }) {
                         key={f.key}
                         label={f.key}
                         checked={spec.fields.includes(f.key)}
-                        onChange={(on) => update({ fields: toggle(spec.fields, f.key, on) })}
+                        onChange={(on) =>
+                          update({ fields: toggle(spec.fields, f.key, on) })
+                        }
                       >
                         <span className="font-mono text-xs">{f.key}</span>
                       </CheckRow>
@@ -233,7 +316,13 @@ function Builder({ data }: { data: Loaded }) {
               <legend className="text-sm font-medium">Accounts</legend>
               {accounts.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No accounts for this source. <Link to="/" className="text-primary underline-offset-4 hover:underline">Add one</Link>
+                  No accounts for this source.{" "}
+                  <Link
+                    to="/"
+                    className="text-link underline-offset-4 hover:underline"
+                  >
+                    Add one
+                  </Link>
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -247,7 +336,11 @@ function Builder({ data }: { data: Loaded }) {
                       key={a.id}
                       label={`${a.name} (${a.externalId})`}
                       checked={spec.accounts.includes(accountId(a))}
-                      onChange={(on) => update({ accounts: toggle(spec.accounts, accountId(a), on) })}
+                      onChange={(on) =>
+                        update({
+                          accounts: toggle(spec.accounts, accountId(a), on),
+                        })
+                      }
                     />
                   ))}
                 </div>
@@ -255,7 +348,11 @@ function Builder({ data }: { data: Loaded }) {
             </fieldset>
 
             <div className="flex flex-wrap gap-2">
-              <Button disabled={spec.fields.length === 0} pending={running === "run"} onClick={() => run(false)}>
+              <Button
+                disabled={spec.fields.length === 0}
+                pending={running === "run"}
+                onClick={() => run(false)}
+              >
                 Run
               </Button>
               <Button
@@ -281,7 +378,10 @@ function Builder({ data }: { data: Loaded }) {
             ) : (
               <ul className="space-y-1">
                 {data.savedQueries.map((q) => (
-                  <li key={q.id} className="flex items-center justify-between gap-2">
+                  <li
+                    key={q.id}
+                    className="flex items-center justify-between gap-2"
+                  >
                     <Link
                       to="/query"
                       search={{ saved: q.id }}
@@ -289,7 +389,12 @@ function Builder({ data }: { data: Loaded }) {
                     >
                       {q.name}
                     </Link>
-                    <Button size="icon-xs" variant="ghost" aria-label={`Delete ${q.name}`} onClick={() => setDeleting(q)}>
+                    <Button
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label={`Delete ${q.name}`}
+                      onClick={() => setDeleting(q)}
+                    >
                       <Trash2 />
                     </Button>
                   </li>
@@ -305,9 +410,20 @@ function Builder({ data }: { data: Loaded }) {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-      {result ? <Preview key={result.fetchedAt + result.columns.join()} result={result} /> : null}
+      {result ? (
+        <Preview
+          key={result.fetchedAt + result.columns.join()}
+          result={result}
+        />
+      ) : null}
 
-      {naming ? <NameDialog pending={saving} onClose={() => setNaming(false)} onSave={(name) => save(name, true)} /> : null}
+      {naming ? (
+        <NameDialog
+          pending={saving}
+          onClose={() => setNaming(false)}
+          onSave={(name) => save(name, true)}
+        />
+      ) : null}
       {deleting ? (
         <ConfirmDialog
           title={`Delete ${deleting.name}?`}
@@ -317,7 +433,8 @@ function Builder({ data }: { data: Loaded }) {
           onConfirm={async () => {
             await deleteQueryFn({ data: { id: deleting.id } });
             setDeleting(null);
-            if (data.open?.id === deleting.id) await navigate({ to: "/query", search: {} });
+            if (data.open?.id === deleting.id)
+              await navigate({ to: "/query", search: {} });
             else await router.invalidate();
           }}
         >
@@ -328,7 +445,15 @@ function Builder({ data }: { data: Loaded }) {
   );
 }
 
-function NameDialog({ pending, onClose, onSave }: { pending: boolean; onClose: () => void; onSave: (name: string) => void }) {
+function NameDialog({
+  pending,
+  onClose,
+  onSave,
+}: {
+  pending: boolean;
+  onClose: () => void;
+  onSave: (name: string) => void;
+}) {
   const [name, setName] = useState("");
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -345,13 +470,23 @@ function NameDialog({ pending, onClose, onSave }: { pending: boolean; onClose: (
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="query-name">Name</Label>
-            <Input id="query-name" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
+            <Input
+              id="query-name"
+              value={name}
+              autoFocus
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" size="lg" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" size="lg" disabled={!name.trim()} pending={pending}>
+            <Button
+              type="submit"
+              size="lg"
+              disabled={!name.trim()}
+              pending={pending}
+            >
               Save
             </Button>
           </DialogFooter>
@@ -364,17 +499,24 @@ function NameDialog({ pending, onClose, onSave }: { pending: boolean; onClose: (
 const number = new Intl.NumberFormat();
 
 function Preview({ result }: { result: Result }) {
-  const [sort, setSort] = useState<{ column: string; desc: boolean } | null>(null);
+  const [sort, setSort] = useState<{ column: string; desc: boolean } | null>(
+    null,
+  );
   const [page, setPage] = useState(0);
   const sorted = useMemo(() => {
     if (!sort) return result.rows;
     const factor = sort.desc ? -1 : 1;
     return [...result.rows].sort((a, b) => {
-      const x = a[sort.column], y = b[sort.column];
+      const x = a[sort.column],
+        y = b[sort.column];
       if (x === y) return 0;
       if (x === null || x === undefined) return 1;
       if (y === null || y === undefined) return -1;
-      return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * factor;
+      return (
+        (typeof x === "number" && typeof y === "number"
+          ? x - y
+          : String(x).localeCompare(String(y))) * factor
+      );
     });
   }, [result.rows, sort]);
   const pages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
@@ -384,10 +526,12 @@ function Preview({ result }: { result: Result }) {
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold" data-testid="row-count">
-          {number.format(result.rows.length)} {result.rows.length === 1 ? "row" : "rows"}
+          {number.format(result.rows.length)}{" "}
+          {result.rows.length === 1 ? "row" : "rows"}
         </h2>
         <span className="text-sm text-muted-foreground">
-          {result.range.from} to {result.range.to} · fetched {new Date(result.fetchedAt).toLocaleString()}
+          {result.range.from} to {result.range.to} · fetched{" "}
+          {new Date(result.fetchedAt).toLocaleString()}
         </span>
       </div>
       {result.errors.length ? (
@@ -403,7 +547,10 @@ function Preview({ result }: { result: Result }) {
         </Alert>
       ) : null}
       {result.rows.length === 0 ? (
-        <EmptyState title="No rows" description="Nothing matched these dates and accounts." />
+        <EmptyState
+          title="No rows"
+          description="Nothing matched these dates and accounts."
+        />
       ) : (
         <>
           <Panel padded={false}>
@@ -413,7 +560,13 @@ function Preview({ result }: { result: Result }) {
                   {result.columns.map((column) => (
                     <TableHead
                       key={column}
-                      aria-sort={sort?.column === column ? (sort.desc ? "descending" : "ascending") : "none"}
+                      aria-sort={
+                        sort?.column === column
+                          ? sort.desc
+                            ? "descending"
+                            : "ascending"
+                          : "none"
+                      }
                     >
                       <button
                         type="button"
@@ -422,13 +575,19 @@ function Preview({ result }: { result: Result }) {
                         onClick={() => {
                           setPage(0);
                           setSort((current) =>
-                            current?.column === column ? { column, desc: !current.desc } : { column, desc: false },
+                            current?.column === column
+                              ? { column, desc: !current.desc }
+                              : { column, desc: false },
                           );
                         }}
                       >
                         {column}
                         {sort?.column === column ? (
-                          sort.desc ? <ArrowDown className="size-3" /> : <ArrowUp className="size-3" />
+                          sort.desc ? (
+                            <ArrowDown className="size-3" />
+                          ) : (
+                            <ArrowUp className="size-3" />
+                          )
                         ) : null}
                       </button>
                     </TableHead>
@@ -441,8 +600,17 @@ function Preview({ result }: { result: Result }) {
                     {result.columns.map((column) => {
                       const value = row[column];
                       return (
-                        <TableCell key={column} className={typeof value === "number" ? "text-right tabular-nums" : "max-w-64 truncate"}>
-                          {typeof value === "number" ? number.format(value) : (value ?? "")}
+                        <TableCell
+                          key={column}
+                          className={
+                            typeof value === "number"
+                              ? "text-right tabular-nums"
+                              : "max-w-64 truncate"
+                          }
+                        >
+                          {typeof value === "number"
+                            ? number.format(value)
+                            : (value ?? "")}
                         </TableCell>
                       );
                     })}
@@ -455,10 +623,22 @@ function Preview({ result }: { result: Result }) {
             <span className="text-muted-foreground">
               Page {page + 1} of {pages}
             </span>
-            <Button size="sm" variant="outline" aria-label="Previous page" disabled={page === 0} onClick={() => setPage(page - 1)}>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label="Previous page"
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+            >
               Previous
             </Button>
-            <Button size="sm" variant="outline" aria-label="Next page" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-label="Next page"
+              disabled={page >= pages - 1}
+              onClick={() => setPage(page + 1)}
+            >
               Next
             </Button>
           </div>
