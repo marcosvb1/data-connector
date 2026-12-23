@@ -1,7 +1,7 @@
 // The sources the app reads and each one's fields. Field keys are what
 // people choose in the query builder and send to the data API.
 
-export const SOURCE_KEYS = ["ga4", "gsc", "stripe", "shopify", "forms"] as const;
+export const SOURCE_KEYS = ["ga4", "gsc", "stripe", "shopify", "supabase", "kommo", "forms"] as const;
 export type SourceKey = (typeof SOURCE_KEYS)[number];
 
 export interface FieldDef {
@@ -23,8 +23,11 @@ export const SOURCES: Record<
   SourceKey,
   {
     name: string;
-    /** "local": rows this app keeps itself, with no provider to set up. */
-    provider: "google-data" | "stripe" | "shopify" | "local";
+    /**
+     * "local": rows this app keeps itself, with no provider to set up.
+     * "kommo": one of the Kommo providers (KOMMO_PROVIDERS), one per account.
+     */
+    provider: "google-data" | "stripe" | "shopify" | "supabase" | "kommo" | "local";
     accountNoun: string;
     fields: FieldDef[];
   }
@@ -80,6 +83,36 @@ export const SOURCES: Record<
       { key: "orders", kind: "metric" },
       { key: "revenue", kind: "metric" },
       { key: "units", kind: "metric" },
+    ],
+  },
+  // One account per table. Its columns are fields too: fieldsFor() in
+  // src/server/data.ts adds them for the tables a member added.
+  supabase: {
+    name: "Supabase",
+    provider: "supabase",
+    accountNoun: "table",
+    fields: [{ key: "rows", kind: "metric" }],
+  },
+  // Leads by the day they were created (src/server/kommo.ts).
+  kommo: {
+    name: "Kommo",
+    provider: "kommo",
+    accountNoun: "account",
+    fields: [
+      { key: "pipeline", kind: "dimension" },
+      { key: "stage", kind: "dimension" },
+      { key: "responsible", kind: "dimension" },
+      { key: "tag", kind: "dimension" },
+      { key: "utm_source", kind: "dimension" },
+      { key: "utm_medium", kind: "dimension" },
+      { key: "utm_campaign", kind: "dimension" },
+      { key: "utm_content", kind: "dimension" },
+      { key: "utm_term", kind: "dimension" },
+      { key: "leads", kind: "metric" },
+      { key: "won", kind: "metric" },
+      { key: "lost", kind: "metric" },
+      { key: "value", kind: "metric" },
+      { key: "won_value", kind: "metric" },
     ],
   },
   // Sent by the Form Builder app (src/server/forms.ts): one row per response.

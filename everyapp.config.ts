@@ -6,7 +6,7 @@ export default defineEveryApp({
   id: "data-connector",
   name: "Data Connector",
   description:
-    "Pulls analytics, search, payment and store data into one table you can preview, query over HTTP, sync to Google Sheets and ask an AI about.",
+    "Pulls analytics, search, payment, store, database and CRM data into one table you can preview, query over HTTP, sync to Google Sheets and ask an AI about.",
   icon: "/icon.svg",
   access: "everyone",
   resources: {
@@ -42,6 +42,23 @@ export default defineEveryApp({
       access: "write",
       why: "Reads the store's orders. Shopify's Admin API takes every query as a POST, which needs write access; the app sends no changes.",
       docs: "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/generate-app-access-tokens-admin",
+    },
+    supabase: {
+      access: "read",
+      why: "Reads the project's tables (only GET), to group their rows by day and column.",
+      docs: "https://supabase.com/dashboard/project/_/settings/api-keys",
+    },
+    // Bundled in .everyapp/providers/kommo-*.json: one per Kommo account,
+    // each with its own token and host.
+    "kommo-passei": {
+      access: "read",
+      why: "Reads the Passei Kommo account's leads, pipelines and users.",
+      docs: "https://developers.kommo.com/docs/long-lived-token",
+    },
+    "kommo-imei": {
+      access: "read",
+      why: "Reads the IMEI Kommo account's leads, pipelines and users.",
+      docs: "https://developers.kommo.com/docs/long-lived-token",
     },
   },
   features: {
@@ -80,6 +97,24 @@ export default defineEveryApp({
       why: "Adds the store as a source.",
       steps: ["Create an Admin API token with read_orders in the store's admin and run `everyapp provider add shopify`."],
       capabilities: ["shopify"],
+    },
+    supabase: {
+      name: "Supabase",
+      why: "Adds the project's tables as sources.",
+      steps: [
+        "Create a secret key (sb_secret_...) in the project's Settings > API Keys.",
+        "Run `everyapp provider add supabase`: it asks for the key and the project's host, <ref>.supabase.co.",
+      ],
+      capabilities: ["supabase"],
+    },
+    kommo: {
+      name: "Kommo",
+      why: "Adds the Passei and IMEI Kommo accounts' leads as a source.",
+      steps: [
+        "In each Kommo account: Settings > Integrations > Create integration (private), then Keys and scopes > Generate long-lived token.",
+        "Run `everyapp provider add .everyapp/providers/kommo-passei.json` (and kommo-imei.json): it asks for the token and the account's host, <subdomain>.kommo.com.",
+      ],
+      capabilities: ["kommo-passei", "kommo-imei"],
     },
   },
 });

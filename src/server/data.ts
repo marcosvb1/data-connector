@@ -20,6 +20,7 @@ import {
 import { SourceError, type Who } from "@/server/gateway";
 import { fetchFormRows } from "@/server/forms";
 import { fetchRows, type Row } from "@/server/providers";
+import { readTables, splitSupabaseId, tableFields } from "@/server/supabase";
 
 export const CACHE_MAX_AGE_MS = 6 * 3600 * 1000;
 const CACHE_MAX_BYTES = 1_500_000;
@@ -50,8 +51,38 @@ export interface QueryResult {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * A source's fields for this member. Supabase's are the columns of the
+ * tables they added, read from the project; a project that can't be read
+ * adds none. Every other source's are fixed (fieldsOf).
+ */
+export async function fieldsFor(userId: string, source: SourceKey | "all", who?: Who) {
+  const fixed = fieldsOf(source);
+  if (source !== "supabase") return fixed;
+  const tables = await listAccounts(userId, "supabase");
+  const byHost = new Map<string, string[]>();
+  for (const account of tables) {
+    const { host, table } = splitSupabaseId(account.externalId);
+    byHost.set(host, [...(byHost.get(host) ?? []), table]);
+  }
+  const out = new Map(fixed.map((f) => [f.key, f]));
+  for (const [host, names] of byHost) {
+    try {
+      const project = await readTables(host, who);
+      for (const name of names) {
+        for (const field of tableFields(project[name] ?? [])) {
+          if (!out.has(field.key)) out.set(field.key, field);
+        }
+      }
+    } catch (error) {
+      if (!(error instanceof SourceError)) throw error;
+    }
+  }
+  return [...out.values()];
+}
+
 /** The source, fields, dates and accounts a spec asks for, or a QueryError. */
-export async function resolveQuery(userId: string, spec: QuerySpec) {
+export async function resolveQuery(userId: string, spec: QuerySpec, who?: Who) {
   const source = spec.source;
   if (source !== "all" && !isSourceKey(source)) {
     throw new QueryError(
@@ -62,7 +93,7 @@ export async function resolveQuery(userId: string, spec: QuerySpec) {
   if (fields.length === 0) {
     throw new QueryError("Give fields: a comma-separated list such as date,sessions.");
   }
-  const known = new Set(fieldsOf(source).map((f) => f.key));
+  const known = new Set((await fieldsFor(userId, source, who)).map((f) => f.key));
   const unknown = fields.filter((f) => !known.has(f));
   if (unknown.length) {
     throw new QueryError(
@@ -127,7 +158,7 @@ export async function runQuery(
   spec: QuerySpec,
   options: { refresh?: boolean; now?: number } = {},
 ): Promise<QueryResult> {
-  const query = await resolveQuery(userId, spec);
+  const query = await resolveQuery(userId, spec, who);
   const now = options.now ?? Date.now();
   const key = await cacheKey(userId, [
     query.source,

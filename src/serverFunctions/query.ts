@@ -4,7 +4,7 @@ import { ensureUserMiddleware } from "@every-app/sdk/tanstack-start";
 import { z } from "zod";
 import { listAccounts } from "@/server/accounts";
 import { DATE_PRESETS, SOURCES, SOURCE_KEYS, fieldsOf } from "@/server/catalog";
-import { QueryError, querySpecInput, runQuery } from "@/server/data";
+import { QueryError, fieldsFor, querySpecInput, runQuery } from "@/server/data";
 import * as saved from "@/server/savedQueries";
 
 export const getQueryPage = createServerFn()
@@ -15,7 +15,13 @@ export const getQueryPage = createServerFn()
     return {
       sources: [
         { key: "all", name: "All sources", fields: fieldsOf("all") },
-        ...SOURCE_KEYS.map((key) => ({ key, name: SOURCES[key].name, fields: fieldsOf(key) })),
+        ...(await Promise.all(
+          SOURCE_KEYS.map(async (key) => ({
+            key,
+            name: SOURCES[key].name,
+            fields: await fieldsFor(user.id, key),
+          })),
+        )),
       ],
       presets: Object.entries(DATE_PRESETS).map(([value, label]) => ({ value, label })),
       accounts: await listAccounts(user.id),

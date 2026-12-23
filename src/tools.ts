@@ -5,9 +5,9 @@ import { ToolError, defineTools } from "@every-app/sdk/server";
 import { z } from "zod";
 import { accountBrandInput, listAccounts, setAccountBrand } from "@/server/accounts";
 import { brandFilterInput } from "@/server/base/brands";
-import { DATE_PRESETS, SOURCES, SOURCE_KEYS, fieldsOf } from "@/server/catalog";
-import { QueryError, runQuery, type QuerySpec } from "@/server/data";
-import { providerState } from "@/server/gateway";
+import { DATE_PRESETS, SOURCES, SOURCE_KEYS } from "@/server/catalog";
+import { QueryError, fieldsFor, runQuery, type QuerySpec } from "@/server/data";
+import { sourceState } from "@/server/sourceState";
 import { getSavedQuery, listSavedQueries } from "@/server/savedQueries";
 
 const DEFAULT_LIMIT = 500;
@@ -43,10 +43,7 @@ export const tools = defineTools(
           SOURCE_KEYS.map(async (key) => ({
             source: key,
             name: SOURCES[key].name,
-            state:
-              SOURCES[key].provider === "local"
-                ? ("ready" as const)
-                : await providerState(SOURCES[key].provider as Exclude<(typeof SOURCES)[typeof key]["provider"], "local">),
+            state: await sourceState(key),
           })),
         ),
     },
@@ -78,7 +75,8 @@ export const tools = defineTools(
       description: "List the fields (dimensions and metrics) a source has, or every source's with 'all'.",
       risk: "read",
       input: z.object({ source: z.enum([...SOURCE_KEYS, "all"]) }).strict(),
-      handler: ({ source }) => fieldsOf(source).map(({ key, kind }) => ({ field: key, kind })),
+      handler: async ({ source }, { user }) =>
+        (await fieldsFor(user.id, source)).map(({ key, kind }) => ({ field: key, kind })),
     },
     query_data: {
       description:

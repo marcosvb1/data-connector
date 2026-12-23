@@ -207,6 +207,13 @@ function SourcesPage() {
 
 type Found = { externalId: string; name: string; added: boolean };
 
+/** Sources whose accounts are found at an address the member types. */
+const ADDRESS: Partial<Record<string, { label: string; placeholder: string; button: string }>> = {
+  shopify: { label: "Store address", placeholder: "your-store.myshopify.com", button: "Find store" },
+  supabase: { label: "Project address", placeholder: "<project-ref>.supabase.co", button: "List tables" },
+  kommo: { label: "Kommo address", placeholder: "<subdomain>.kommo.com", button: "Find account" },
+};
+
 function AddAccountsDialog({
   source,
   onClose,
@@ -216,7 +223,7 @@ function AddAccountsDialog({
   onClose: () => void;
   onAdded: () => Promise<void>;
 }) {
-  const isShopify = source.key === "shopify";
+  const address = ADDRESS[source.key];
   const [found, setFound] = useState<Found[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -225,11 +232,11 @@ function AddAccountsDialog({
   const [host, setHost] = useState("");
   const [started, setStarted] = useState(false);
 
-  async function load(shopifyHost?: string) {
+  async function load(typed?: string) {
     setLoading(true);
     setError(null);
     try {
-      const result = await getAvailableAccounts({ data: { source: source.key, shopifyHost } });
+      const result = await getAvailableAccounts({ data: { source: source.key, host: typed } });
       setFound(result.accounts);
       setError(result.error);
     } catch (cause) {
@@ -239,7 +246,7 @@ function AddAccountsDialog({
     }
   }
 
-  if (!isShopify && !started) {
+  if (!address && !started) {
     setStarted(true);
     void load();
   }
@@ -269,7 +276,7 @@ function AddAccountsDialog({
         <DialogHeader>
           <DialogTitle>Add {source.name} accounts</DialogTitle>
         </DialogHeader>
-        {isShopify ? (
+        {address ? (
           <form
             className="flex items-end gap-2"
             onSubmit={(event) => {
@@ -278,20 +285,20 @@ function AddAccountsDialog({
             }}
           >
             <div className="flex-1 space-y-1.5">
-              <Label htmlFor="shopify-host">Store address</Label>
+              <Label htmlFor="source-host">{address.label}</Label>
               <Input
-                id="shopify-host"
-                placeholder="your-store.myshopify.com"
+                id="source-host"
+                placeholder={address.placeholder}
                 value={host}
                 onChange={(event) => setHost(event.target.value)}
               />
             </div>
             <Button type="submit" size="lg" variant="outline" pending={loading}>
-              Find store
+              {address.button}
             </Button>
           </form>
         ) : null}
-        {loading && !isShopify ? (
+        {loading && !address ? (
           <div className="flex justify-center py-6">
             <Spinner />
           </div>
