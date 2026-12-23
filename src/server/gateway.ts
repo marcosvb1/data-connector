@@ -12,7 +12,19 @@ import {
 } from "@every-app/sdk/server";
 
 export type Who = { background: true; userId: string } | undefined;
-export type Provider = "google-data" | "stripe" | "shopify";
+export type Provider =
+  | "google-data"
+  | "stripe"
+  | "shopify"
+  | "supabase"
+  | KommoProvider;
+
+/**
+ * One Kommo account per provider: each holds its own long-lived token and its
+ * host (KOMMO_<NAME>_HOST). Specs in .everyapp/providers/.
+ */
+export const KOMMO_PROVIDERS = ["kommo-passei", "kommo-imei"] as const;
+export type KommoProvider = (typeof KOMMO_PROVIDERS)[number];
 
 /** The Google provider this app bundles (.everyapp/providers/google-data.json). */
 export const GOOGLE = "google-data";
@@ -30,6 +42,9 @@ const LABELS: Record<Provider, string> = {
   "google-data": "Google",
   stripe: "Stripe",
   shopify: "Shopify",
+  supabase: "Supabase",
+  "kommo-passei": "Kommo (Passei)",
+  "kommo-imei": "Kommo (IMEI)",
 };
 
 const BINDING_ORIGIN = "http://every-app-gateway.internal";
@@ -69,6 +84,8 @@ export async function callProvider<T>(
   init?: RequestInit,
 ): Promise<T> {
   const response = await fetcherFor(provider, who)(url, init);
+  // Kommo answers an empty page as 204, with no body.
+  if (response.status === 204) return {} as T;
   if (response.ok) return (await response.json()) as T;
   const refusal = await gatewayRefusal(response.clone());
   if (refusal) {

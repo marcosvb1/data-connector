@@ -2,6 +2,8 @@
 // date range, shaped as { fieldKey: value }.
 import { SOURCES, datesBetween, type SourceKey } from "@/server/catalog";
 import { SourceError, callProvider, type Who } from "@/server/gateway";
+import { fetchKommoRows, findKommoAccount } from "@/server/kommo";
+import { fetchSupabaseRows, listSupabaseTables } from "@/server/supabase";
 
 export type Value = string | number | null;
 export type Row = Record<string, Value>;
@@ -20,9 +22,14 @@ const MAX_PAGES = 20;
 export async function listAvailable(
   source: SourceKey,
   who: Who,
-  shopifyHost?: string,
+  /** The address a member typed: a Shopify store, a Supabase project, a Kommo account. */
+  host?: string,
 ): Promise<AvailableAccount[]> {
   switch (source) {
+    case "supabase":
+      return listSupabaseTables(host ?? "", who);
+    case "kommo":
+      return findKommoAccount(host ?? "", who);
     case "ga4": {
       const out: AvailableAccount[] = [];
       let pageToken = "";
@@ -81,15 +88,15 @@ export async function listAvailable(
       // Kept by this app (src/server/forms.ts), not read from a provider.
       throw new Error("Forms are read from src/server/forms.ts");
     case "shopify": {
-      const host = normalizeShopifyHost(shopifyHost ?? "");
-      if (!host) throw new SourceError("Enter the store's myshopify.com address.");
+      const shop = normalizeShopifyHost(host ?? "");
+      if (!shop) throw new SourceError("Enter the store's myshopify.com address.");
       const body = await shopifyQuery<{ shop: { name: string; myshopifyDomain: string } }>(
-        host,
+        shop,
         who,
         "{ shop { id name myshopifyDomain } }",
         {},
       );
-      return [{ externalId: body.shop.myshopifyDomain || host, name: body.shop.name }];
+      return [{ externalId: body.shop.myshopifyDomain || shop, name: body.shop.name }];
     }
   }
 }
@@ -117,6 +124,17 @@ export async function fetchRows(
   const withDate = fields.includes("date");
 
   switch (source) {
+    case "supabase":
+      return fetchSupabaseRows(who, externalId, fields, range);
+    case "kommo":
+      return fetchKommoRows(
+        who,
+        externalId,
+        fields,
+        dims.map((f) => f.key),
+        metrics.map((f) => f.key),
+        range,
+      );
     case "ga4": {
       const dimensions = [
         ...(withDate ? [{ name: "date" }] : []),

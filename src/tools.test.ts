@@ -20,6 +20,7 @@ vi.mock("@/server/gateway", () => {
   class SourceError extends Error {}
   return {
     SourceError,
+    KOMMO_PROVIDERS: ["kommo-passei", "kommo-imei"],
     providerState: async (provider: string) => (provider === "google-data" ? "ready" : "needs_setup"),
     connectLink: () => null,
     callProvider: async (_provider: string, _who: unknown, url: string, init?: RequestInit) => {
@@ -71,6 +72,7 @@ describe("tools", () => {
     const sources = text(await callTool(tools, "list_sources", {}, { user: { id: "ana" } }));
     expect(sources).toContainEqual({ source: "ga4", name: "Google Analytics 4", state: "ready" });
     expect(sources).toContainEqual({ source: "stripe", name: "Stripe", state: "needs_setup" });
+    expect(sources).toContainEqual({ source: "kommo", name: "Kommo", state: "needs_setup" });
     const fields = text(await callTool(tools, "list_fields", { source: "gsc" }, { user: { id: "ana" } }));
     expect(fields).toContainEqual({ field: "clicks", kind: "metric" });
   });
